@@ -3,11 +3,8 @@ import json
 import sys
 
 import bencodepy as bencode
+import requests
 import hashlib
-
-# SHA1 hex digest for some input string
-def SHA1(msg: str) -> str:
-    return hashlib.sha1(msg).hexdigest()
 
 # json.dumps() can't handle bytes, but bencoded "strings" need to be
 # bytestrings since they might contain non utf-8 characters.
@@ -65,11 +62,35 @@ def main():
                 piece_hashes.append(result)
             print('Tracker URL:', decoded[b'announce'].decode())
             print('Length:', decoded[b'info'][b'length'])
-            print('Info Hash:', SHA1(bencode.bencode(decoded[b'info'])))
+            print('Info Hash:', hashlib.sha1(bencode.bencode(decoded[b'info'])).hexdigest())
             print("Piece Length:", decoded[b'info'][b'piece length'])
             print("Piece Hashes:")
             for piece in piece_hashes:
                 print(piece)
+    elif command == "peers":
+        file_path = sys.argv[2]
+        with open(file_path, "rb") as torrent_file:
+            decoded = bencode.decode(torrent_file.read())
+            url = decoded[b'announce'].decode()
+            info = decoded[b'info']
+            info_hash = hashlib.sha1(bencode.bencode(decoded[b'info']))
+            params = {
+                'info_hash': info_hash.digest(),
+                'port': 6881,
+                'uploaded': 0,
+                'downloaded': 0,
+                'left': decoded[b'info'][b'length'],
+                'compact': 1,
+                'peer_id': ''.join(["x" for _ in range(20)])
+            }
+            r = requests.get(url, params=params)
+            response = bencode.decode(r.content)
+            peers = chunks(response[b'peers'], 6)
+            for p in peers:
+                l = [b for b in p]
+                port = int.from_bytes(l[-2:], byteorder='big', signed=False)
+                ip = ".".join(str(part) for part in l[:-2])
+                print("{}:{}".format(ip, port))
     else:
         raise NotImplementedError(f"Unknown command {command}")
 
