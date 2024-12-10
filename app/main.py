@@ -60,7 +60,8 @@ def main():
             for piece in chunks(pieces, 20):
                 result = ""
                 for c in piece:
-                    result += hex(c)[2:]
+                    val = hex(c)[2:]
+                    result += val if len(val) == 2 else "0" + val
                 piece_hashes.append(result)
             print('Tracker URL:', decoded[b'announce'].decode())
             print('Length:', decoded[b'info'][b'length'])
