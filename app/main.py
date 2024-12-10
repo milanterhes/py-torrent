@@ -35,6 +35,11 @@ def convert_bytes_recursive(obj):
     
     return obj
 
+def chunks(lst, n):
+    """Yield successive n-sized chunks from lst."""
+    for i in range(0, len(lst), n):
+        yield lst[i:i + n]
+
 def main():
     command = sys.argv[1]
 
@@ -49,9 +54,21 @@ def main():
         file_path = sys.argv[2]
         with open(file_path, "rb") as torrent_file:
             decoded = bencode.decode(torrent_file.read())
+            info = decoded[b'info']
+            pieces = info[b'pieces']
+            piece_hashes = []
+            for piece in chunks(pieces, 20):
+                result = ""
+                for c in piece:
+                    result += hex(c)[2:]
+                piece_hashes.append(result)
             print('Tracker URL:', decoded[b'announce'].decode())
             print('Length:', decoded[b'info'][b'length'])
             print('Info Hash:', SHA1(bencode.bencode(decoded[b'info'])))
+            print("Piece Length:", decoded[b'info'][b'piece length'])
+            print("Piece Hashes:")
+            for piece in piece_hashes:
+                print(piece)
     else:
         raise NotImplementedError(f"Unknown command {command}")
 
