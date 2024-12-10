@@ -48,7 +48,6 @@ def main():
         decoded = bencode.decode(bencoded_value)
         if isinstance(decoded, OrderedDict):
             decoded = OrderedDict((bytes_to_str(k), bytes_to_str(v)) for k,v in decoded.items() )
-        print(decoded)
         print(json.dumps(decoded, default=bytes_to_str))
     else:
         raise NotImplementedError(f"Unknown command {command}")
