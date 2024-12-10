@@ -38,17 +38,32 @@ def main():
         #
         # Let's convert them to strings for printing to the console.
         def bytes_to_str(data):
+            print('data', data)
             if isinstance(data, bytes):
                 return data.decode()
             return data
+        def convert_bytes_recursive(obj):
+            """Recursively convert any byte strings to regular strings in the data structure."""
+            if isinstance(obj, bytes):
+                return obj.decode()
+            
+            if isinstance(obj, dict):
+                return {
+                    (key.decode() if isinstance(key, bytes) else key): convert_bytes_recursive(value)
+                    for key, value in obj.items()
+                }
+            elif isinstance(obj, list):
+                return [convert_bytes_recursive(item) for item in obj]
+            elif isinstance(obj, tuple):
+                return tuple(convert_bytes_recursive(item) for item in obj)
+            elif isinstance(obj, set):
+                return {convert_bytes_recursive(item) for item in obj}
+            
+            return obj
 
-            # raise TypeError(f"Type not serializable: {type(data)}")
 
-        # Uncomment this block to pass the first stage
-        decoded = bencode.decode(bencoded_value)
-        if isinstance(decoded, dict):
-            decoded = dict((bytes_to_str(k), bytes_to_str(v)) for k,v in decoded.items() )
-        print(json.dumps(decoded, default=bytes_to_str))
+        decoded = convert_bytes_recursive(bencode.decode(bencoded_value))
+        print(json.dumps(decoded))
     else:
         raise NotImplementedError(f"Unknown command {command}")
 
