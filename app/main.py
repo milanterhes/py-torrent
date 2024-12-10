@@ -3,25 +3,11 @@ import json
 import sys
 
 import bencodepy as bencode
-# import requests - available if you need it!
+import hashlib
 
-# Examples:
-#
-# - decode_bencode(b"5:hello") -> b"hello"
-# - decode_bencode(b"10:hello12345") -> b"hello12345"
-# def decode_bencode(bencoded_value):
-#     if chr(bencoded_value[0]).isdigit():
-#         first_colon_index = bencoded_value.find(b":")
-#         if first_colon_index == -1:
-#             raise ValueError("Invalid encoded value")
-#         return bencoded_value[first_colon_index+1:]
-#     elif chr(bencoded_value[0]) == "i":
-#         delimiter_index = bencoded_value.find(b"e")
-#         if delimiter_index == -1:
-#             raise ValueError("Invalid encoded value")
-#         return int(bencoded_value[1:delimiter_index])
-#     else:
-#         raise NotImplementedError("Only strings and integers are supported at the moment")
+# SHA1 hex digest for some input string
+def SHA1(msg: str) -> str:
+    return hashlib.sha1(msg).hexdigest()
 
 # json.dumps() can't handle bytes, but bencoded "strings" need to be
 # bytestrings since they might contain non utf-8 characters.
@@ -65,6 +51,7 @@ def main():
             decoded = bencode.decode(torrent_file.read())
             print('Tracker URL:', decoded[b'announce'].decode())
             print('Length:', decoded[b'info'][b'length'])
+            print('Info Hash:', SHA1(bencode.bencode(decoded[b'info'])))
     else:
         raise NotImplementedError(f"Unknown command {command}")
 
