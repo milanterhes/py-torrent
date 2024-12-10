@@ -1,21 +1,26 @@
 import json
 import sys
 
-# import bencodepy - available if you need it!
+import bencodepy as bencode
 # import requests - available if you need it!
 
 # Examples:
 #
 # - decode_bencode(b"5:hello") -> b"hello"
 # - decode_bencode(b"10:hello12345") -> b"hello12345"
-def decode_bencode(bencoded_value):
-    if chr(bencoded_value[0]).isdigit():
-        first_colon_index = bencoded_value.find(b":")
-        if first_colon_index == -1:
-            raise ValueError("Invalid encoded value")
-        return bencoded_value[first_colon_index+1:]
-    else:
-        raise NotImplementedError("Only strings are supported at the moment")
+# def decode_bencode(bencoded_value):
+#     if chr(bencoded_value[0]).isdigit():
+#         first_colon_index = bencoded_value.find(b":")
+#         if first_colon_index == -1:
+#             raise ValueError("Invalid encoded value")
+#         return bencoded_value[first_colon_index+1:]
+#     elif chr(bencoded_value[0]) == "i":
+#         delimiter_index = bencoded_value.find(b"e")
+#         if delimiter_index == -1:
+#             raise ValueError("Invalid encoded value")
+#         return int(bencoded_value[1:delimiter_index])
+#     else:
+#         raise NotImplementedError("Only strings and integers are supported at the moment")
 
 
 def main():
@@ -38,7 +43,7 @@ def main():
             raise TypeError(f"Type not serializable: {type(data)}")
 
         # Uncomment this block to pass the first stage
-        print(json.dumps(decode_bencode(bencoded_value), default=bytes_to_str))
+        print(json.dumps(bencode.decode(bencoded_value), default=bytes_to_str))
     else:
         raise NotImplementedError(f"Unknown command {command}")
 
