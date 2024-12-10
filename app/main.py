@@ -1,3 +1,4 @@
+from collections import OrderedDict
 import json
 import sys
 
@@ -39,11 +40,15 @@ def main():
         def bytes_to_str(data):
             if isinstance(data, bytes):
                 return data.decode()
+            return data
 
-            raise TypeError(f"Type not serializable: {type(data)}")
+            # raise TypeError(f"Type not serializable: {type(data)}")
 
         # Uncomment this block to pass the first stage
-        print(json.dumps(bencode.decode(bencoded_value), default=bytes_to_str))
+        decoded = bencode.decode(bencoded_value)
+        if isinstance(decoded, OrderedDict):
+            decoded = OrderedDict((bytes_to_str(k), bytes_to_str(v)) for k,v in decoded.items() )
+        print(json.dumps(decoded, default=bytes_to_str))
     else:
         raise NotImplementedError(f"Unknown command {command}")
 
